@@ -683,11 +683,10 @@ def get_auth_from_url(url):
     return auth
 
 
-def to_native_string(string, encoding='ascii'):
+def to_native_string(string, encoding='utf-8'):
     """
     Given a string object, regardless of type, returns a representation of that
-    string in the native string type, encoding and decoding where necessary.
-    This assumes ASCII unless told otherwise.
+    string in the native string type, encoding and decoding where necessary.    This assumes ASCII unless told otherwise.
     """
     out = None
 
