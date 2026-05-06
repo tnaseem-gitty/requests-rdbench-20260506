@@ -53,6 +53,16 @@ Requests is ready for the demands of building robust and reliable HTTP–speakin
 - Automatic honoring of `.netrc`
 - Chunked HTTP Requests
 
+## Reporting Issues
+
+If you encounter any issues, especially with proxy authentication, please use the `reproduce_proxy_issue.py` script in the root directory to provide detailed information about your environment. To use the script:
+
+1. Set the `PROXY_HOST` and `PROXY_PORT` environment variables to your proxy settings.
+2. Run the script: `python reproduce_proxy_issue.py`
+3. Include the output in your issue report.
+
+This will help us diagnose and fix the problem more efficiently.
+
 ## API Reference and User Guide available on [Read the Docs](https://requests.readthedocs.io)
 
 [![Read the Docs](https://raw.githubusercontent.com/psf/requests/main/ext/ss.png)](https://requests.readthedocs.io)
