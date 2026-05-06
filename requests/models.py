@@ -390,11 +390,17 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
     def prepare_headers(self, headers):
         """Prepares the given HTTP headers."""
 
+        self.headers = CaseInsensitiveDict()
         if headers:
-            self.headers = CaseInsensitiveDict((to_native_string(name), value) for name, value in headers.items())
-        else:
-            self.headers = CaseInsensitiveDict()
-
+            for name, value in headers.items():
+                if value is not None:
+                    if name.lower() == 'accept-encoding' and value == '':
+                        # Explicitly set empty string for Accept-Encoding
+                        self.headers[to_native_string(name)] = value
+                    else:
+                        self.headers[to_native_string(name)] = value
+                elif name in self.headers:
+                    del self.headers[name]
     def prepare_body(self, data, files):
         """Prepares the given HTTP body data."""
 
