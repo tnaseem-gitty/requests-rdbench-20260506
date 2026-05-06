@@ -251,11 +251,14 @@ class Session(SessionRedirectMixin):
         self.mount('https://', HTTPAdapter())
         self.mount('http://', HTTPAdapter())
 
-    def __enter__(self):
+    def set_header(self, key, value):
+        if value is None:
+            del self.headers[key]
+        else:
+            self.headers[key] = value
         return self
 
-    def __exit__(self, *args):
-        self.close()
+    def __exit__(self, *args):        self.close()
 
     def prepare_request(self, request):
         """Constructs a :class:`PreparedRequest <PreparedRequest>` for
