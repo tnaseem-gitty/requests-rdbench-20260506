@@ -425,10 +425,11 @@ class Session(SessionRedirectMixin):
             If Tuple, ('cert', 'key') pair.
         """
 
+        if isinstance(method, bytes):
+            method = method.decode('utf-8')
         method = builtin_str(method)
 
-        # Create the Request.
-        req = Request(
+        # Create the Request.        req = Request(
             method = method.upper(),
             url = url,
             headers = headers,
