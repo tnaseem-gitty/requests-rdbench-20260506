@@ -168,16 +168,14 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
 
     scheme = 'http'
 
-    def __init__(self, host, port=None, strict=False, timeout=None, maxsize=1,
+    def __init__(self, host, port=None, timeout=None, maxsize=1,
                  block=False, headers=None):
         ConnectionPool.__init__(self, host, port)
         RequestMethods.__init__(self, headers)
 
-        self.strict = strict
         self.timeout = timeout
         self.pool = self.QueueCls(maxsize)
         self.block = block
-
         # Fill the queue up so that doing get() on it will block properly
         for _ in xrange(maxsize):
             self.pool.put(None)
@@ -194,12 +192,10 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
         log.info("Starting new HTTP connection (%d): %s" %
                  (self.num_connections, self.host))
         return HTTPConnection(host=self.host,
-                              port=self.port,
-                              strict=self.strict)
+                              port=self.port)
 
     def _get_conn(self, timeout=None):
-        """
-        Get a connection. Will return a pooled connection if one is available.
+        """        Get a connection. Will return a pooled connection if one is available.
 
         If no connections are available and :prop:`.block` is ``False``, then a
         fresh connection is returned.
@@ -509,15 +505,19 @@ class HTTPSConnectionPool(HTTPConnectionPool):
 
     scheme = 'https'
 
-    def __init__(self, host, port=None,
-                 strict=False, timeout=None, maxsize=1,
+    def __init__(self, host, port=None, timeout=None, maxsize=1,
                  block=False, headers=None,
                  key_file=None, cert_file=None,
                  cert_reqs=None, ca_certs=None, ssl_version=None):
 
         HTTPConnectionPool.__init__(self, host, port,
-                                    strict, timeout, maxsize,
+                                    timeout, maxsize,
                                     block, headers)
+        self.key_file = key_file
+        self.cert_file = cert_file
+        self.cert_reqs = cert_reqs
+        self.ca_certs = ca_certs
+        self.ssl_version = ssl_version
         self.key_file = key_file
         self.cert_file = cert_file
         self.cert_reqs = cert_reqs
@@ -525,8 +525,7 @@ class HTTPSConnectionPool(HTTPConnectionPool):
         self.ssl_version = ssl_version
 
     def _new_conn(self):
-        """
-        Return a fresh :class:`httplib.HTTPSConnection`.
+        """        Return a fresh :class:`httplib.HTTPSConnection`.
         """
         self.num_connections += 1
         log.info("Starting new HTTPS connection (%d): %s"
