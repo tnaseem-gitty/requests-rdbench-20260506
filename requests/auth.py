@@ -126,7 +126,7 @@ class HTTPDigestAuth(AuthBase):
 
         if qop is None:
             respdig = KD(HA1, "%s:%s" % (nonce, HA2))
-        elif qop == 'auth' or 'auth' in qop.split(','):
+        elif qop.strip('"') == 'auth' or 'auth' in qop.strip('"').split(','):
             respdig = KD(HA1, noncebit)
         else:
             # XXX handle auth-int.
@@ -144,7 +144,7 @@ class HTTPDigestAuth(AuthBase):
         if entdig:
             base += ', digest="%s"' % entdig
         if qop:
-            base += ', qop=auth, nc=%s, cnonce="%s"' % (ncvalue, cnonce)
+            base += ', qop="auth", nc=%s, cnonce="%s"' % (ncvalue, cnonce)
 
         return 'Digest %s' % (base)
 
