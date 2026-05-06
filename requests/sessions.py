@@ -311,11 +311,10 @@ class Session(SessionRedirectMixin):
         """
         # Create the Request.
         req = Request(
-            method = method.upper(),
+            method = str(method).upper(),
             url = url,
             headers = headers,
-            files = files,
-            data = data or {},
+            files = files,            data = data or {},
             params = params or {},
             auth = auth,
             cookies = cookies,
