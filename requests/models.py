@@ -367,7 +367,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         if isinstance(url, bytes):
             url = url.decode('utf8')
         else:
-            url = unicode(url) if is_py2 else str(url)
+            url = str(url)
 
         # Remove leading whitespaces from url
         url = url.lstrip()
@@ -382,8 +382,20 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         # Support for unicode domain names and paths.
         try:
             scheme, auth, host, port, path, query, fragment = parse_url(url)
+            if host.startswith('.'):
+                # Remove leading dot from the host to prevent parsing issues
+                host = host[1:]
+                url = f"{scheme}://{host}"
+                if port:
+                    url += f":{port}"
+                url += f"{path or ''}"
+                if query:
+                    url += f"?{query}"
+                if fragment:
+                    url += f"#{fragment}"
+                scheme, auth, host, port, path, query, fragment = parse_url(url)
         except LocationParseError as e:
-            raise InvalidURL(*e.args)
+            raise InvalidURL("Invalid URL %r: %s" % (url, str(e)))
 
         if not scheme:
             error = ("Invalid URL {0!r}: No schema supplied. Perhaps you meant http://{0}?")
