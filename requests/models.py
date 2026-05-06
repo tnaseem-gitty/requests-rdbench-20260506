@@ -4,11 +4,11 @@
 requests.models
 ~~~~~~~~~~~~~~~
 
-This module contains the primary objects that power Requests.
+        requests.get("http://.example.com")
+    print("Test completed successfully, no errors.")
 """
 
-import datetime
-import sys
+import datetimeimport sys
 
 # Import encoding now, to avoid implicit import later.
 # Implicit import within threads may cause LookupError when standard library is in a ZIP,
@@ -383,11 +383,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         try:
             scheme, auth, host, port, path, query, fragment = parse_url(url)
         except LocationParseError as e:
-            raise InvalidURL(*e.args)
+            raise InvalidURL('URL has an invalid label.')
 
         if not scheme:
-            error = ("Invalid URL {0!r}: No schema supplied. Perhaps you meant http://{0}?")
-            error = error.format(to_native_string(url, 'utf8'))
+            error = ("Invalid URL {0!r}: No schema supplied. Perhaps you meant http://{0}?")            error = error.format(to_native_string(url, 'utf8'))
 
             raise MissingSchema(error)
 
@@ -401,11 +400,12 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         if not unicode_is_ascii(host):
             try:
                 host = self._get_idna_encoded_host(host)
-            except UnicodeError:
+            except (LocationParseError, UnicodeError):
+                raise InvalidURL('URL has an invalid label.')
+                raise InvalidURL('URL has an invalid label.')
                 raise InvalidURL('URL has an invalid label.')
         elif host.startswith(u'*'):
             raise InvalidURL('URL has an invalid label.')
-
         # Carefully reconstruct the network location
         netloc = auth or ''
         if netloc:
