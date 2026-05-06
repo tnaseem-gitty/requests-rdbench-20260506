@@ -386,14 +386,16 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         self.body = body
 
     def prepare_content_length(self, body):
-        self.headers['Content-Length'] = '0'
-        if hasattr(body, 'seek') and hasattr(body, 'tell'):
+        if body is None:
+            # Don't set Content-Length for bodyless requests (like GET)
+            if 'Content-Length' in self.headers:
+                del self.headers['Content-Length']
+        elif hasattr(body, 'seek') and hasattr(body, 'tell'):
             body.seek(0, 2)
             self.headers['Content-Length'] = str(body.tell())
             body.seek(0, 0)
-        elif body is not None:
+        else:
             self.headers['Content-Length'] = str(len(body))
-
     def prepare_auth(self, auth):
         """Prepares the given HTTP auth data."""
         if auth:
